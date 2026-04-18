@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Box, Container } from '@mui/material';
 import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
@@ -14,7 +14,6 @@ import Admin from './pages/Admin';
 
 function AppShell() {
   const location = useLocation();
-  // Auth page is a full-screen split layout — no container padding
   const isAuthPage = location.pathname === '/login';
 
   return (
@@ -26,7 +25,7 @@ function AppShell() {
           <Route path="/signup" element={<Signup />} />
         </Routes>
       ) : (
-        <main className="container" style={{ padding: '2rem' }}>
+        <Box component="main">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/recipes/:id" element={<RecipeDetail />} />
@@ -72,7 +71,7 @@ function AppShell() {
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </main>
+        </Box>
       )}
     </>
   );
@@ -81,11 +80,9 @@ function AppShell() {
 export default function App() {
   return (
     <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <AppShell />
-        </BrowserRouter>
-      </ToastProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
     </AuthProvider>
   );
 }

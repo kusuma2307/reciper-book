@@ -34,12 +34,21 @@ export async function createRecipe({ data, imageFile, owner }) {
   let image = null;
   if (imageFile) image = await uploadRecipeImage(imageFile, owner.uid);
 
+  const prep = Number(data.prepTime) || 0;
+  const cook = Number(data.cookTime) || 0;
+
   return addDoc(recipesCol, {
     ...data,
+    prepTime: prep,
+    cookTime: cook,
+    totalTime: prep + cook,
+    servings: Number(data.servings) || 0,
+    titleLower: (data.title || '').toLowerCase(),
     imageUrl: image?.url ?? '',
     imagePath: image?.path ?? '',
     ownerUid: owner.uid,
     ownerName: owner.displayName ?? owner.email ?? 'Anonymous chef',
+    ownerPhotoURL: owner.photoURL ?? '',
     favoritedBy: [],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
@@ -47,7 +56,18 @@ export async function createRecipe({ data, imageFile, owner }) {
 }
 
 export async function updateRecipe(id, { data, imageFile, owner }) {
-  const payload = { ...data, updatedAt: serverTimestamp() };
+  const prep = Number(data.prepTime) || 0;
+  const cook = Number(data.cookTime) || 0;
+
+  const payload = {
+    ...data,
+    prepTime: prep,
+    cookTime: cook,
+    totalTime: prep + cook,
+    servings: Number(data.servings) || 0,
+    titleLower: (data.title || '').toLowerCase(),
+    updatedAt: serverTimestamp(),
+  };
   if (imageFile) {
     const image = await uploadRecipeImage(imageFile, owner.uid);
     payload.imageUrl = image.url;
